@@ -12,15 +12,25 @@ import {
   Wallet,
   NotebookText,
   Mic,
+  GraduationCap,
+  Briefcase,
+  Flame,
+  LayoutDashboard,
+  ShoppingCart,
 } from "lucide-react";
 
 const NAV_ITEMS = [
+  { href: "/", label: "Сегодня", icon: LayoutDashboard, ready: true },
   { href: "/voice", label: "Голосовая планёрка", icon: Mic, ready: true },
   { href: "/profile", label: "Личный кабинет", icon: UserRound, ready: true },
   { href: "/tasks", label: "Задачи и цели", icon: ListChecks, ready: true },
   { href: "/analytics", label: "Аналитика", icon: BarChart3, ready: true },
   { href: "/health", label: "Здоровье и тренировки", icon: HeartPulse, ready: true },
-  { href: "/finance", label: "Финансы", icon: Wallet, ready: false },
+  { href: "/learning", label: "Обучение", icon: GraduationCap, ready: true },
+  { href: "/habits", label: "Привычки", icon: Flame, ready: true },
+  { href: "/projects", label: "Проекты", icon: Briefcase, ready: true },
+  { href: "/finance", label: "Финансы", icon: Wallet, ready: true },
+  { href: "/shopping", label: "Покупки", icon: ShoppingCart, ready: true },
   { href: "/notes", label: "Заметки", icon: NotebookText, ready: false },
 ];
 
@@ -48,7 +58,8 @@ export default function MobileNav() {
         <div className="absolute left-0 right-0 top-[57px] z-30 border-b border-border bg-bg-elevated px-4 py-3 shadow-xl">
           <nav className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
-              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              const active =
+                item.href === "/" ? pathname === "/" : pathname === item.href || pathname.startsWith(`${item.href}/`);
               const Icon = item.icon;
               if (!item.ready) {
                 return (

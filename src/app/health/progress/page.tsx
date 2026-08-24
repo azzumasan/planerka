@@ -1,5 +1,5 @@
 import { getAllBodyWeights, getAllWorkoutLogs } from "@/lib/queries";
-import { buildBodyWeightSeries, buildExerciseSeries } from "@/lib/workoutProgress";
+import { buildBodyWeightSeries, buildExerciseSeries, buildMonthlyTrainingSeries } from "@/lib/workoutProgress";
 import ProgressCharts from "@/components/ProgressCharts";
 import PageHeader from "@/components/PageHeader";
 
@@ -11,6 +11,7 @@ export default function ProgressPage() {
 
   const exerciseSeries = buildExerciseSeries(logs);
   const bodyWeightSeries = buildBodyWeightSeries(bodyWeights);
+  const monthlyTraining = buildMonthlyTrainingSeries(logs);
 
   return (
     <div className="max-w-3xl">
@@ -19,7 +20,7 @@ export default function ProgressPage() {
         title="Прогресс"
         subtitle="Рабочий вес по упражнениям и вес тела во времени — по всем записанным тренировкам."
       />
-      <ProgressCharts exerciseSeries={exerciseSeries} bodyWeightSeries={bodyWeightSeries} />
+      <ProgressCharts exerciseSeries={exerciseSeries} bodyWeightSeries={bodyWeightSeries} monthlyTraining={monthlyTraining} />
     </div>
   );
 }

@@ -52,3 +52,41 @@ export function buildBodyWeightSeries(logs: BodyWeightLog[]): BodyWeightPoint[] 
     .sort((a, b) => a.log_date.localeCompare(b.log_date))
     .map((w) => ({ date: w.log_date, label: shortLabel(w.log_date), weight: w.weight_kg }));
 }
+
+function monthKey(dateStr: string): string {
+  return dateStr.slice(0, 7);
+}
+
+/** Последние N месяцев в формате YYYY-MM, включая текущий, по возрастанию. */
+function lastMonths(count: number): string[] {
+  const result: string[] = [];
+  const now = new Date();
+  for (let i = count - 1; i >= 0; i--) {
+    const m = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    result.push(`${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, "0")}`);
+  }
+  return result;
+}
+
+export type MonthlyTrainingPoint = { month: string; label: string; sessions: number; volume: number };
+
+/** Тренировок и суммарного объёма (кг×повт по всем подходам) по месяцам — за последние 6 месяцев. */
+export function buildMonthlyTrainingSeries(logs: WorkoutLog[], months = 6): MonthlyTrainingPoint[] {
+  const range = lastMonths(months);
+
+  return range.map((month) => {
+    const monthLogs = logs.filter((l) => monthKey(l.log_date) === month);
+    const sessionDates = new Set(monthLogs.map((l) => l.log_date));
+    const volume = monthLogs.reduce(
+      (sum, l) => sum + l.sets.reduce((s, set) => s + (set.reps ?? 0) * (set.weight_kg ?? 0), 0),
+      0
+    );
+
+    return {
+      month,
+      label: new Date(`${month}-01`).toLocaleDateString("ru-RU", { month: "short" }),
+      sessions: sessionDates.size,
+      volume: Math.round(volume),
+    };
+  });
+}

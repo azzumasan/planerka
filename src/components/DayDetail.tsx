@@ -2,9 +2,9 @@
 
 import { useState, useTransition } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { Check, ChevronDown, Lightbulb, Loader2, Plus, Scale, Trash2 } from "lucide-react";
+import { Check, ChevronDown, Lightbulb, Loader2, Plus, Scale, StickyNote, Trash2 } from "lucide-react";
 import { saveWorkoutLogAction, deleteWorkoutLogAction, saveBodyWeightAction } from "@/lib/healthActions";
-import { suggestNextWeight } from "@/lib/progression";
+import { suggestNextWeight, exerciseKind } from "@/lib/progression";
 import type { BodyWeightLog, ProgramDay, ProgramExercise, WorkoutLog, WorkoutSetInput } from "@/lib/types";
 
 const numInputClass =
@@ -27,15 +27,17 @@ function ExerciseLog({
 }) {
   const [open, setOpen] = useState(false);
 
-  const suggestion = log ? null : suggestNextWeight(exercise, history);
+  const kind = exerciseKind(exercise);
+  const suggestion = log || kind !== "weighted" ? null : suggestNextWeight(exercise, history);
   const suggestedWeight = suggestion?.weight ?? exercise.target_weight_kg;
 
   const [sets, setSets] = useState<WorkoutSetInput[]>(
-    log?.sets.map((s) => ({ set_number: s.set_number, reps: s.reps, weight_kg: s.weight_kg })) ??
+    log?.sets.map((s) => ({ set_number: s.set_number, reps: s.reps, weight_kg: s.weight_kg, duration_sec: s.duration_sec })) ??
       Array.from({ length: exercise.target_sets }, (_, i) => ({
         set_number: i + 1,
         reps: null,
-        weight_kg: suggestedWeight,
+        weight_kg: kind === "weighted" ? suggestedWeight : null,
+        duration_sec: null,
       }))
   );
   const [pending, startTransition] = useTransition();
@@ -47,7 +49,7 @@ function ExerciseLog({
   function addSet() {
     setSets((prev) => [
       ...prev,
-      { set_number: prev.length + 1, reps: null, weight_kg: suggestedWeight },
+      { set_number: prev.length + 1, reps: null, weight_kg: kind === "weighted" ? suggestedWeight : null, duration_sec: null },
     ]);
   }
 
@@ -114,6 +116,12 @@ function ExerciseLog({
             className="overflow-hidden"
           >
             <div className="px-4 pb-4 flex flex-col gap-3 border-t border-border-soft pt-3">
+              {exercise.notes && (
+                <div className="flex items-start gap-2 rounded-lg bg-bg-elevated-2 px-3 py-2 border border-border-soft">
+                  <StickyNote className="h-3.5 w-3.5 text-text-faint shrink-0 mt-0.5" />
+                  <p className="text-xs text-text-muted leading-relaxed">{exercise.notes}</p>
+                </div>
+              )}
               {suggestion && (
                 <div className="flex items-start gap-2 rounded-lg bg-violet-soft px-3 py-2">
                   <Lightbulb className="h-3.5 w-3.5 text-violet shrink-0 mt-0.5" />
@@ -130,23 +138,38 @@ function ExerciseLog({
                 {sets.map((set, i) => (
                   <div key={i} className="flex items-center gap-2 text-xs text-text-faint">
                     <span className="w-14 font-mono">подход {set.set_number}</span>
-                    <input
-                      type="number"
-                      value={set.reps ?? ""}
-                      onChange={(e) => updateSet(i, { reps: e.target.value ? parseInt(e.target.value) : null })}
-                      placeholder="повт."
-                      className={numInputClass}
-                    />
-                    <span>×</span>
-                    <input
-                      type="number"
-                      step="0.5"
-                      value={set.weight_kg ?? ""}
-                      onChange={(e) => updateSet(i, { weight_kg: e.target.value ? parseFloat(e.target.value) : null })}
-                      placeholder="кг"
-                      className={numInputClass}
-                    />
-                    <span>кг</span>
+                    {kind === "timed" ? (
+                      <>
+                        <input
+                          type="number"
+                          value={set.duration_sec ?? ""}
+                          onChange={(e) => updateSet(i, { duration_sec: e.target.value ? parseInt(e.target.value) : null })}
+                          placeholder="время"
+                          className={numInputClass}
+                        />
+                        <span>сек</span>
+                      </>
+                    ) : (
+                      <>
+                        <input
+                          type="number"
+                          value={set.reps ?? ""}
+                          onChange={(e) => updateSet(i, { reps: e.target.value ? parseInt(e.target.value) : null })}
+                          placeholder="повт."
+                          className={numInputClass}
+                        />
+                        <span>×</span>
+                        <input
+                          type="number"
+                          step="0.5"
+                          value={set.weight_kg ?? ""}
+                          onChange={(e) => updateSet(i, { weight_kg: e.target.value ? parseFloat(e.target.value) : null })}
+                          placeholder="кг"
+                          className={numInputClass}
+                        />
+                        <span>кг</span>
+                      </>
+                    )}
                     <button
                       type="button"
                       onClick={() => removeSet(i)}
