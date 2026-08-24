@@ -14,6 +14,18 @@ export function parseTargetReps(target: string): number | null {
   return match ? parseInt(match[1], 10) : null;
 }
 
+export type ExerciseKind = "timed" | "weighted";
+
+/**
+ * По плану упражнения определяет, какие поля нужны в форме подхода.
+ * Отсутствие target_weight_kg означает лишь то, что программа не зафиксировала стартовый вес
+ * (гантели/тросовый блок подбираются по факту) — это не признак безвесового упражнения,
+ * поле веса всё равно нужно.
+ */
+export function exerciseKind(exercise: Pick<ProgramExercise, "target_reps">): ExerciseKind {
+  return /сек|мин/i.test(exercise.target_reps) ? "timed" : "weighted";
+}
+
 function roundToHalf(value: number): number {
   return Math.round(value * 2) / 2;
 }

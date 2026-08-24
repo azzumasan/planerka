@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
-import { Dumbbell, Scale, TrendingUp } from "lucide-react";
-import type { BodyWeightPoint, ExerciseSeries } from "@/lib/workoutProgress";
+import { ResponsiveContainer, AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip } from "recharts";
+import { CalendarCheck, Dumbbell, LineChart, Scale, TrendingUp } from "lucide-react";
+import type { BodyWeightPoint, ExerciseSeries, MonthlyTrainingPoint } from "@/lib/workoutProgress";
 
 const tooltipStyle = {
   background: "#12151e",
@@ -18,9 +18,11 @@ type Metric = "topWeight" | "volume";
 export default function ProgressCharts({
   exerciseSeries,
   bodyWeightSeries,
+  monthlyTraining,
 }: {
   exerciseSeries: ExerciseSeries[];
   bodyWeightSeries: BodyWeightPoint[];
+  monthlyTraining: MonthlyTrainingPoint[];
 }) {
   const [selectedExercise, setSelectedExercise] = useState(exerciseSeries[0]?.exerciseName ?? "");
   const [metric, setMetric] = useState<Metric>("topWeight");
@@ -37,8 +39,12 @@ export default function ProgressCharts({
       ? lastPoint.topWeight - firstPoint.topWeight
       : null;
 
+  const hasMonthlyData = monthlyTraining.some((p) => p.sessions > 0);
+
   return (
     <div className="flex flex-col gap-6">
+      {hasMonthlyData && <MonthlyProgress data={monthlyTraining} />}
+
       <div className="card p-5 md:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
           <div className="flex items-center gap-2">
@@ -168,6 +174,65 @@ export default function ProgressCharts({
             </AreaChart>
           </ResponsiveContainer>
         )}
+      </div>
+    </div>
+  );
+}
+
+function MonthlyProgress({ data }: { data: MonthlyTrainingPoint[] }) {
+  return (
+    <div className="card p-5 md:p-6">
+      <div className="flex items-center gap-2 mb-5">
+        <LineChart className="h-4 w-4 text-violet" />
+        <h2 className="font-display text-sm font-semibold text-text-muted">Прогресс по месяцам</h2>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <div className="flex items-center gap-1.5 mb-3 text-xs text-text-faint">
+            <CalendarCheck className="h-3.5 w-3.5 text-cyan" />
+            Тренировок в месяц
+          </div>
+          <ResponsiveContainer width="100%" height={180}>
+            <BarChart data={data} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+              <CartesianGrid stroke="#1a1e2a" vertical={false} />
+              <XAxis dataKey="label" tick={{ fill: "#565d75", fontSize: 11 }} axisLine={{ stroke: "#232838" }} tickLine={false} />
+              <YAxis allowDecimals={false} tick={{ fill: "#565d75", fontSize: 11 }} axisLine={false} tickLine={false} width={28} />
+              <Tooltip
+                contentStyle={tooltipStyle}
+                labelStyle={{ color: "#8b92aa" }}
+                formatter={(value) => [`${value} трен.`, "Тренировок"]}
+              />
+              <Bar dataKey="sessions" name="Тренировок" fill="#34e0c4" radius={[4, 4, 0, 0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+
+        <div>
+          <div className="flex items-center gap-1.5 mb-3 text-xs text-text-faint">
+            <TrendingUp className="h-3.5 w-3.5 text-violet" />
+            Суммарный объём (кг×повт)
+          </div>
+          <ResponsiveContainer width="100%" height={180}>
+            <AreaChart data={data} margin={{ top: 4, right: 8, left: -20, bottom: 0 }}>
+              <defs>
+                <linearGradient id="fillMonthlyVolume" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#8b7bff" stopOpacity={0.45} />
+                  <stop offset="100%" stopColor="#8b7bff" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid stroke="#1a1e2a" vertical={false} />
+              <XAxis dataKey="label" tick={{ fill: "#565d75", fontSize: 11 }} axisLine={{ stroke: "#232838" }} tickLine={false} />
+              <YAxis allowDecimals={false} tick={{ fill: "#565d75", fontSize: 11 }} axisLine={false} tickLine={false} width={40} />
+              <Tooltip
+                contentStyle={tooltipStyle}
+                labelStyle={{ color: "#8b92aa" }}
+                formatter={(value) => [`${value} кг·повт`, "Объём"]}
+              />
+              <Area type="monotone" dataKey="volume" name="Объём" stroke="#8b7bff" strokeWidth={2} fill="url(#fillMonthlyVolume)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
       </div>
     </div>
   );

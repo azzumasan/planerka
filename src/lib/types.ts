@@ -26,7 +26,7 @@ export type TaskPriority = "low" | "medium" | "high";
 
 export type TaskStatus = "active" | "done";
 
-export type TaskPeriod = "day" | "week" | "month" | "year";
+export type TaskPeriod = "day" | "week" | "month" | "quarter" | "year";
 
 export type Task = {
   id: number;
@@ -61,6 +61,7 @@ export const TASK_PERIODS: { value: TaskPeriod; label: string }[] = [
   { value: "day", label: "День" },
   { value: "week", label: "Неделя" },
   { value: "month", label: "Месяц" },
+  { value: "quarter", label: "Квартал" },
   { value: "year", label: "Год" },
 ];
 
@@ -140,6 +141,7 @@ export type WorkoutLogSet = {
   set_number: number;
   reps: number | null;
   weight_kg: number | null;
+  duration_sec: number | null;
 };
 
 export type WorkoutLog = {
@@ -156,6 +158,7 @@ export type WorkoutSetInput = {
   set_number: number;
   reps: number | null;
   weight_kg: number | null;
+  duration_sec: number | null;
 };
 
 export type BodyWeightLog = {
@@ -164,3 +167,132 @@ export type BodyWeightLog = {
   weight_kg: number;
   created_at: string;
 };
+
+export type LearningProgress = {
+  day: number;
+  answers: string[];
+  completed_at: string;
+  updated_at: string;
+};
+
+export type HabitFrequency = "daily" | "weekly";
+
+export type Habit = {
+  id: number;
+  name: string;
+  frequency: HabitFrequency;
+  order_index: number;
+  archived: boolean;
+  created_at: string;
+};
+
+export type HabitLog = {
+  id: number;
+  habit_id: number;
+  log_date: string;
+  done: boolean;
+};
+
+export type Project = {
+  id: number;
+  slug: string;
+  name: string;
+  order_index: number;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type FinanceTxType = "income" | "expense";
+
+export type FinanceTransaction = {
+  id: number;
+  type: FinanceTxType;
+  amount: number;
+  category: string | null;
+  description: string | null;
+  tx_date: string;
+  debt_id: number | null;
+  goal_id: number | null;
+  created_at: string;
+};
+
+export type FinanceDebt = {
+  id: number;
+  name: string;
+  monthly_payment: number;
+  start_date: string;
+  end_date: string;
+  remaining_balance: number | null;
+  track_balance: boolean;
+  closed: boolean;
+  order_index: number;
+  created_at: string;
+};
+
+export type FinanceGoal = {
+  id: number;
+  name: string;
+  target_amount: number;
+  created_at: string;
+};
+
+export type FinanceBudget = {
+  category: string;
+  monthly_limit: number;
+};
+
+export type BookStatus = "planned" | "reading" | "done";
+
+export type Book = {
+  id: number;
+  title: string;
+  author: string | null;
+  category: string;
+  status: BookStatus;
+  notes: string | null;
+  order_index: number;
+  created_at: string;
+};
+
+/** Категории чтения подобраны под конкретные пробелы, а не «для общего развития». */
+export const BOOK_CATEGORIES: { name: string; why: string }[] = [
+  {
+    name: "Профессия (BA/PM)",
+    why: "Продуктовое мышление, работа с требованиями, аналитика данных — прямо в профессию.",
+  },
+  {
+    name: "Психология решений",
+    why: "Как люди на самом деле выбирают: база и для продукта, и для продаж, и для собственных трат.",
+  },
+  {
+    name: "Финансы",
+    why: "Личные финансы и психология денег — под текущую задачу выхода из кредитов.",
+  },
+  {
+    name: "Классика",
+    why: "Параллельно, для языка и мышления — 10-15 страниц перед сном.",
+  },
+];
+
+export type ShoppingItem = {
+  id: number;
+  name: string;
+  category: string;
+  mandatory: boolean;
+  price: number | null;
+  order_index: number;
+  archived: boolean;
+  created_at: string;
+};
+
+export type ShoppingPurchase = {
+  id: number;
+  item_id: number;
+  month: string;
+};
+
+export const SHOPPING_CATEGORIES = ["Продукты", "Хозтовары"] as const;
+
+export const FINANCE_EXPENSE_CATEGORIES = ["Еда", "Транспорт", "Жильё", "Остальное"] as const;
+export const FINANCE_INCOME_CATEGORIES = ["Зарплата", "Фриланс", "Подарок", "Другое"] as const;

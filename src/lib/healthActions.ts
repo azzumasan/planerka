@@ -106,10 +106,17 @@ export async function saveWorkoutLogAction(input: {
   }
 
   const insertSet = db.prepare(
-    "INSERT INTO workout_log_sets (workout_log_id, set_number, reps, weight_kg) VALUES (:workout_log_id, :set_number, :reps, :weight_kg)"
+    `INSERT INTO workout_log_sets (workout_log_id, set_number, reps, weight_kg, duration_sec)
+     VALUES (:workout_log_id, :set_number, :reps, :weight_kg, :duration_sec)`
   );
   for (const set of input.sets) {
-    insertSet.run({ workout_log_id: logId, set_number: set.set_number, reps: set.reps, weight_kg: set.weight_kg });
+    insertSet.run({
+      workout_log_id: logId,
+      set_number: set.set_number,
+      reps: set.reps,
+      weight_kg: set.weight_kg,
+      duration_sec: set.duration_sec,
+    });
   }
 
   revalidatePath("/health");

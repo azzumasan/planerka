@@ -1,11 +1,22 @@
 import "server-only";
 import { getDb } from "@/lib/db";
 import type {
+  Book,
   BodyWeightLog,
+  FinanceBudget,
+  FinanceDebt,
+  FinanceGoal,
+  FinanceTransaction,
+  Habit,
+  HabitLog,
+  LearningProgress,
   Profile,
   Program,
   ProgramDay,
   ProgramExercise,
+  Project,
+  ShoppingItem,
+  ShoppingPurchase,
   Task,
   WorkoutLog,
   WorkoutLogSet,
@@ -114,4 +125,86 @@ export function getAllBodyWeights(): BodyWeightLog[] {
   return (
     db.prepare("SELECT * FROM body_weight_logs ORDER BY log_date ASC").all() as BodyWeightLog[]
   ).map((w) => ({ ...w }));
+}
+
+export function getHabits(): Habit[] {
+  const db = getDb();
+  return (
+    db.prepare("SELECT * FROM habits WHERE archived = 0 ORDER BY order_index ASC, id ASC").all() as (Omit<
+      Habit,
+      "archived" | "frequency"
+    > & { archived: number; frequency: string | null })[]
+  ).map((h) => ({ ...h, archived: !!h.archived, frequency: h.frequency === "weekly" ? "weekly" : "daily" }));
+}
+
+export function getAllHabitLogs(): HabitLog[] {
+  const db = getDb();
+  return (
+    db.prepare("SELECT * FROM habit_logs ORDER BY log_date ASC").all() as (Omit<HabitLog, "done"> & {
+      done: number;
+    })[]
+  ).map((l) => ({ ...l, done: !!l.done }));
+}
+
+export function getFinanceTransactions(): FinanceTransaction[] {
+  const db = getDb();
+  return (
+    db.prepare("SELECT * FROM finance_transactions ORDER BY tx_date DESC, id DESC").all() as FinanceTransaction[]
+  ).map((t) => ({ ...t }));
+}
+
+export function getFinanceDebts(): FinanceDebt[] {
+  const db = getDb();
+  return (
+    db.prepare("SELECT * FROM finance_debts ORDER BY order_index ASC").all() as (Omit<
+      FinanceDebt,
+      "track_balance" | "closed"
+    > & { track_balance: number; closed: number })[]
+  ).map((d) => ({ ...d, track_balance: !!d.track_balance, closed: !!d.closed }));
+}
+
+export function getFinanceGoals(): FinanceGoal[] {
+  const db = getDb();
+  return (db.prepare("SELECT * FROM finance_goals ORDER BY id ASC").all() as FinanceGoal[]).map((g) => ({ ...g }));
+}
+
+export function getFinanceBudgets(): FinanceBudget[] {
+  const db = getDb();
+  return (db.prepare("SELECT * FROM finance_budgets").all() as FinanceBudget[]).map((b) => ({ ...b }));
+}
+
+export function getBooks(): Book[] {
+  const db = getDb();
+  return (db.prepare("SELECT * FROM books ORDER BY order_index ASC, id ASC").all() as Book[]).map((b) => ({ ...b }));
+}
+
+export function getShoppingItems(): ShoppingItem[] {
+  const db = getDb();
+  return (
+    db.prepare("SELECT * FROM shopping_items WHERE archived = 0 ORDER BY order_index ASC, id ASC").all() as (Omit<
+      ShoppingItem,
+      "mandatory" | "archived"
+    > & { mandatory: number; archived: number })[]
+  ).map((i) => ({ ...i, mandatory: !!i.mandatory, archived: !!i.archived }));
+}
+
+export function getShoppingPurchases(): ShoppingPurchase[] {
+  const db = getDb();
+  return (db.prepare("SELECT * FROM shopping_purchases").all() as ShoppingPurchase[]).map((p) => ({ ...p }));
+}
+
+export function getProjects(): Project[] {
+  const db = getDb();
+  return (db.prepare("SELECT * FROM projects ORDER BY order_index ASC").all() as Project[]).map((p) => ({
+    ...p,
+  }));
+}
+
+export function getLearningProgress(): LearningProgress[] {
+  const db = getDb();
+  return (
+    db.prepare("SELECT * FROM learning_progress ORDER BY day ASC").all() as (Omit<LearningProgress, "answers"> & {
+      answers: string;
+    })[]
+  ).map((row) => ({ ...row, answers: JSON.parse(row.answers) as string[] }));
 }
